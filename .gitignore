@@ -1,0 +1,19 @@
+# Dependencies (huge, regenerated via npm install)
+node_modules/
+
+# Build outputs (generated automatically during builds)
+dist/
+build/
+
+# Environment variables & secrets (API keys, DB URLs, JWT secrets)
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor & OS files
+.vscode/
+.DS_Store
