@@ -1,21 +1,30 @@
-import { useEffect, useState } from 'react';
-import { checkHealth } from '../utils/api';
+import { useAuth0 } from '@auth0/auth0-react';
+import { Navigate } from 'react-router-dom';
 
-function Home() {
-  const [status, setStatus] = useState('Checking backend...');
+function Home()
+{
+    const { user, logout, isAuthenticated, isLoading, error } = useAuth0();
 
-  useEffect(() => {
-    checkHealth()
-      .then((data) => setStatus(`Backend connected: ${JSON.stringify(data)}`))
-      .catch((err) => setStatus(`Error: ${err.message}`));
-  }, []);
+    if (isLoading)
+        return <div>Loading...</div>;
 
-  return (
-    <main className="min-h-screen flex flex-col items-center justify-center bg-slate-950 text-white p-6">
-      <h1 className="text-3xl font-bold mb-4">Text to Learn</h1>
-      <p className="text-sm text-emerald-400">{status}</p>
-    </main>
-  );
+    if (error)
+        return <div>{error.message}</div>;
+
+    if (!isAuthenticated)
+        return <Navigate to="/login" replace />;
+
+    return (
+        <main>
+            <h1>Welcome, {user?.name || user?.email}</h1>
+
+            <button onClick={() => logout({
+                logoutParams: { returnTo: window.location.origin }
+            })}>
+                Log Out
+            </button>
+        </main>
+    );
 }
 
 export default Home;
