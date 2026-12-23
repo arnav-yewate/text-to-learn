@@ -1,4 +1,4 @@
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
 import { coursePrompt } from "./prompts.js";
 import { courseResponseSchema } from "../utils/schemas.js";
@@ -16,6 +16,7 @@ export async function generateCourse(userInput)
 {
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++)
     {
+        console.time(`Generation attempt ${attempt}`);
         const response = await ai.models.generateContent({
             model: process.env.GEMINI_MODEL,
 
@@ -24,9 +25,17 @@ export async function generateCourse(userInput)
             config: {
                 systemInstruction: coursePrompt,
                 responseMimeType: "application/json",
-                responseJsonSchema: responseSchema
+                responseJsonSchema: responseSchema,
+
+                thinkingConfig: {
+                    thinkingLevel: ThinkingLevel.LOW
+                }
             }
         });
+        console.timeEnd(`Generation attempt ${attempt}`);
+
+        // Display token consumption
+        console.log("Token usage:", response.usageMetadata);
 
         const blockReason = response.promptFeedback?.blockReason;
         const finishReason = response.candidates?.[0]?.finishReason;
