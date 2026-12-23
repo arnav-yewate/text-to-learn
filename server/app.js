@@ -1,6 +1,8 @@
 import express from "express";
 import cors from "cors";
 import { checkJwt } from './middlewares/auth.js';
+import { validatePrompt } from './middlewares/validate.js';
+
 const app = express();
 
 app.use(cors());
@@ -30,5 +32,15 @@ app.get("/api/private",checkJwt,(req,res) =>
 
 });
 
+app.post("/api/courses",checkJwt,validatePrompt,(req,res)=>
+{
+    const userInput = req.body.prompt;
+
+    console.log(userInput);
+    res.json({ message: userInput
+        
+     });
+
+});
 
 export default app;
