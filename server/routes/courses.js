@@ -1,0 +1,16 @@
+import { Router } from "express";
+
+import { checkJwt } from "../middlewares/auth.js";
+import { validatePrompt } from "../middlewares/validate.js";
+import { createCourse } from "../controllers/courseController.js";
+
+const router = Router();
+
+router.post(
+    "/",
+    checkJwt,
+    validatePrompt,
+    createCourse
+);
+
+export default router;
