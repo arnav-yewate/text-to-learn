@@ -2,6 +2,7 @@ import { generateCourse } from "../services/ai.js";
 import { ApiError } from "@google/genai";
 import Course from "../models/Course.js";
 import mongoose from "mongoose";
+import Lesson from "../models/Lesson.js";
 
 const PAGE_SIZE = 4;
 
@@ -185,6 +186,63 @@ export async function getCourseById(req, res)
 
         return res.status(500).json({
             error: "Unable to fetch course."
+        });
+    }
+}
+
+export async function deleteCourse(req, res)
+{
+    try
+    {
+        const { courseId } = req.params;
+
+        if (!mongoose.isObjectIdOrHexString(courseId))
+        {
+            return res.status(400).json({
+                error: "Invalid course ID"
+            });
+        }
+        // session is important for atomicity
+        const deleted = await mongoose.connection.transaction(
+            async (session) =>
+            {
+                const result = await Course.deleteOne(
+                    {
+                        _id: courseId,
+                        createdBy: req.auth.payload.sub
+                    },
+                    { session }
+                );
+
+                if (result.deletedCount === 0)
+                {
+                    return false;
+                }
+
+                await Lesson.deleteMany(
+                    { courseId },
+                    { session }
+                );
+
+                return true;
+            }
+        );
+
+        if (!deleted)
+        {
+            return res.status(404).json({
+                error: "Course not found"
+            });
+        }
+
+        return res.status(204).end();
+    }
+    catch (error)
+    {
+        console.error(error.name, error.message);
+
+        return res.status(500).json({
+            error: "Unable to delete course."
         });
     }
 }

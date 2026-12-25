@@ -2,7 +2,7 @@ import { Router } from "express";
 
 import { checkJwt } from "../middlewares/auth.js";
 import { validatePrompt } from "../middlewares/validate.js";
-import { createCourse, getCourses, getCourseById } from "../controllers/courseController.js";
+import { createCourse, getCourses, getCourseById, deleteCourse  } from "../controllers/courseController.js";
 
 const router = Router();
 
@@ -24,6 +24,13 @@ router.get(
     checkJwt,
     getCourseById
 );
+
+router.delete(
+    "/:courseId",
+    checkJwt,
+    deleteCourse
+);
+
 
 
 export default router;
