@@ -5,6 +5,58 @@ import Lesson from "../models/Lesson.js";
 import { generateLesson } from "../services/ai.js";
 import { ApiError } from "@google/genai";
 
+const pending = new Map();
+
+
+
+
+async function loadOrGenerateLesson(course, lessonId)
+{
+    const courseId = course._id;
+
+    const cached = await Lesson.findOne({
+        _id: lessonId,
+        courseId
+    }).lean();
+
+    if (cached) return cached;
+
+    const context = buildLessonContext(course, lessonId);
+
+    const data = await generateLesson(context);
+
+    return mongoose.connection.transaction(
+        async (session) =>
+        {
+            const result = await Course.updateOne(
+                {
+                    _id: courseId,
+                    "modules.lessons._id": lessonId
+                },
+                {
+                    $inc: { __v: 1 }
+                },
+                { session }
+            );
+
+            if (result.matchedCount === 0)
+            {
+                return null;
+            }
+
+            const lesson = new Lesson({
+                ...data,
+                _id: lessonId,
+                courseId
+            });
+
+            return lesson.save({ session });
+        }
+    );
+}
+
+
+
 export async function getLesson(req, res)
 {
     try
@@ -34,28 +86,30 @@ export async function getLesson(req, res)
             });
         }
 
-        const cached = await Lesson.findOne({
-            _id: lessonId,
-            courseId
-        }).lean();
+        const key = (courseId + ":" + lessonId).toLowerCase();
 
-        if (cached)
+        let job = pending.get(key);
+
+        if (!job)
         {
-            return res.status(200).json({
-                lesson: cached
+            job = loadOrGenerateLesson(course, lessonId)
+                .finally(() => pending.delete(key));
+
+            pending.set(key, job);
+        }
+
+        const lesson = await job;
+
+        if (!lesson)
+        {
+            return res.status(404).json({
+                error: "Course or lesson no longer exists."
             });
         }
 
-        const context = buildLessonContext(course, lessonId);
-        const data = await generateLesson(context);
-
-        const lesson = await Lesson.create({
-            ...data,
-            _id: lessonId,
-            courseId
-        });
-
         return res.status(200).json({ lesson });
+
+
 
 
 
