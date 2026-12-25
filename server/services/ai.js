@@ -3,39 +3,48 @@ import { z } from "zod";
 import { coursePrompt } from "./prompts.js";
 import { courseResponseSchema } from "../utils/schemas.js";
 
-const ai = new GoogleGenAI(
-    {
-        apiKey: process.env.GEMINI_API_KEY
-    }
-);
+const ai = new GoogleGenAI({
+    apiKey: process.env.GEMINI_API_KEY
+});
 
-const MAX_ATTEMPTS = 3
-const responseSchema = z.toJSONSchema(courseResponseSchema);
+const MAX_ATTEMPTS = 3;
 
-export async function generateCourse(userInput)
+const courseConfig = {
+    name: "course",
+    prompt: coursePrompt,
+    schema: courseResponseSchema,
+    jsonSchema: z.toJSONSchema(courseResponseSchema)
+};
+
+async function generateStructured(contents, config)
 {
+    const { name, prompt, schema, jsonSchema } = config;
+
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++)
     {
-        console.time(`Generation attempt ${attempt}`);
+        const label = `[${name}] Attempt ${attempt}`;
+        const start = performance.now();
+
         const response = await ai.models.generateContent({
             model: process.env.GEMINI_MODEL,
 
-            contents: userInput,
+            contents,
 
             config: {
-                systemInstruction: coursePrompt,
+                systemInstruction: prompt,
                 responseMimeType: "application/json",
-                responseJsonSchema: responseSchema,
+                responseJsonSchema: jsonSchema,
 
                 thinkingConfig: {
                     thinkingLevel: ThinkingLevel.LOW
                 }
             }
         });
-        console.timeEnd(`Generation attempt ${attempt}`);
 
-        // Display token consumption
-        console.log("Token usage:", response.usageMetadata);
+        const seconds = (performance.now() - start) / 1000;
+
+        console.log(`${label} took ${seconds.toFixed(2)}s`);
+        console.log(`${label} token usage:`, response.usageMetadata);
 
         const blockReason = response.promptFeedback?.blockReason;
         const finishReason = response.candidates?.[0]?.finishReason;
@@ -47,9 +56,11 @@ export async function generateCourse(userInput)
             throw error;
         }
 
-        if (!response.text)
+        const text = response.text;
+
+        if (!text)
         {
-            console.warn(`Attempt ${attempt}: Empty response`);
+            console.warn(`${label}: Empty response`);
             continue;
         }
 
@@ -57,27 +68,31 @@ export async function generateCourse(userInput)
 
         try
         {
-            parsedResponse = JSON.parse(response.text);
+            parsedResponse = JSON.parse(text);
         }
-        catch (error)
+        catch
         {
-            console.warn(`Attempt ${attempt}: Invalid JSON`);
+            console.warn(`${label}: Invalid JSON`);
             continue;
         }
 
-        const result = courseResponseSchema.safeParse(parsedResponse);
+        const result = schema.safeParse(parsedResponse);
 
         if (!result.success)
         {
-            console.warn(`Attempt ${attempt}: Invalid structure`);
-            console.error(result.error.issues);
+            console.warn(`${label}: Invalid structure`, result.error.issues);
             continue;
         }
 
         return result.data;
     }
 
-    const error = new Error("Failed to generate course");
+    const error = new Error(`Failed to generate ${name}`);
     error.code = "GENERATION_FAILED";
     throw error;
+}
+
+export function generateCourse(userInput)
+{
+    return generateStructured(userInput, courseConfig);
 }
