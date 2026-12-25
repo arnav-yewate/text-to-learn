@@ -1,7 +1,7 @@
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
-import { coursePrompt } from "./prompts.js";
-import { courseResponseSchema } from "../utils/schemas.js";
+import { coursePrompt, lessonPrompt } from "./prompts.js";
+import { courseResponseSchema, lessonResponseSchema } from "../utils/schemas.js";
 
 const ai = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY
@@ -14,6 +14,13 @@ const courseConfig = {
     prompt: coursePrompt,
     schema: courseResponseSchema,
     jsonSchema: z.toJSONSchema(courseResponseSchema)
+};
+
+const lessonConfig = {
+    name: "lesson",
+    prompt: lessonPrompt,
+    schema: lessonResponseSchema,
+    jsonSchema: z.toJSONSchema(lessonResponseSchema)
 };
 
 async function generateStructured(contents, config)
@@ -95,4 +102,12 @@ async function generateStructured(contents, config)
 export function generateCourse(userInput)
 {
     return generateStructured(userInput, courseConfig);
+}
+
+export function generateLesson(context)
+{
+    return generateStructured(
+        JSON.stringify(context),
+        lessonConfig
+    );
 }
