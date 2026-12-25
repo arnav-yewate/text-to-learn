@@ -1,6 +1,7 @@
 import { generateCourse } from "../services/ai.js";
 import { ApiError } from "@google/genai";
 import Course from "../models/Course.js";
+import mongoose from "mongoose";
 
 const PAGE_SIZE = 4;
 
@@ -145,6 +146,45 @@ export async function getCourses(req, res)
 
         return res.status(500).json({
             error: "Unable to fetch courses."
+        });
+    }
+}
+
+export async function getCourseById(req, res)
+{
+    try
+    {
+        const { courseId } = req.params;
+
+        if (!mongoose.isObjectIdOrHexString(courseId))
+        {
+            return res.status(400).json({
+                error: "Invalid course ID"
+            });
+        }
+
+        const course = await Course.findOne({
+            _id: courseId,
+            createdBy: req.auth.payload.sub
+        })
+            .select("title description level prerequisites modules createdAt")
+            .lean();
+
+        if (!course)
+        {
+            return res.status(404).json({
+                error: "Course not found"
+            });
+        }
+
+        return res.status(200).json({ course });
+    }
+    catch (error)
+    {
+        console.error(error.name, error.message);
+
+        return res.status(500).json({
+            error: "Unable to fetch course."
         });
     }
 }
