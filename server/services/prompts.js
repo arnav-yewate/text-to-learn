@@ -62,56 +62,67 @@ Analyze the learner's input and identify:
 COURSE DESIGN RULES:
 
 1. Personalize the curriculum to the learner's background.
+
 2. Avoid repeating concepts the learner already understands.
+
 3. Include essential prerequisites if the learner lacks them.
+
 4. Arrange modules in a logical learning sequence.
+
 5. Each module should build on previous knowledge.
+
 6. Ensure concepts are introduced before subsequent lessons
    depend on them, unless the learner already understands them.
+
 7. Teach fundamental concepts and techniques before introducing
    advanced applications.
+
 8. Create specific and meaningful lesson titles.
+
 9. Include practical applications and practice-oriented lessons.
+
 10. Avoid redundant modules and unnecessary filler.
+
 11. Avoid unnecessarily decorative or promotional wording.
+
 12. Adapt the depth of the course to the learning goal.
+
 13. If experience is unspecified, adapt the starting point
     to the natural difficulty of the requested topic.
-14. Do not invent qualifications or experience for the learner.
-15. Ensure every stated learning outcome is explicitly
-    addressed by one or more lessons.
 
-16. Ensure each module's lessons collectively fulfill
+14. Do not invent qualifications or experience for the learner.
+
+15. Ensure each module's lessons collectively fulfill
     its stated learning objective.
 
-17. Maintain technical accuracy and avoid misleading
+16. Maintain technical accuracy and avoid misleading
     claims, oversimplifications or unsupported guarantees.
 
-18. Prioritize essential concepts over loosely related
+17. Prioritize essential concepts over loosely related
     advanced topics.
 
+18. Ensure each lesson covers a distinct and meaningful topic
+    that can later be developed into an independent lesson.
+
 19. Before returning the course, verify that the description,
-    learning outcomes, module objectives and lesson titles
-    are consistent with each other.
+    module objectives and lesson titles are consistent
+    with each other.
 
 COURSE STRUCTURE:
 
 - Generate a concise and descriptive course title.
 
-- Write a personalized course description in 2-3 sentences,
-  approximately 40-60 words.
+- Write a personalized course description in approximately
+  20-35 words summarizing the scope and purpose of the course.
 
 - Assign exactly one difficulty level:
   Beginner, Intermediate, or Advanced.
 
-- Generate 3 to 5 relevant tags.
+- The difficulty level represents the complexity of the
+  generated course, not the learner's presumed experience.
 
-- Identify up to 5 prerequisites.
+- Identify up to 5 essential prerequisites.
   Return an empty array if no prior knowledge is required.
-
-- Generate 3 to 6 learning outcomes.
-  Express each outcome as a concise, measurable statement
-  describing what the learner will be able to do.
 
 - Generate 3 to 6 logically ordered modules.
 
@@ -126,12 +137,7 @@ COURSE STRUCTURE:
 - Keep lesson titles specific and concise,
   preferably 4-10 words.
 
-- The difficulty level represents the complexity of the
-  generated course, not the learner's presumed experience.
-  
-- Derive learning outcomes from the finalized module and
-  lesson list. Only include outcomes that are explicitly
-  covered by the generated curriculum.
+- Avoid duplicate or substantially overlapping lesson topics.
 
 Generate only the course outline.
 Do not generate full lesson explanations, quizzes or solutions yet.

@@ -1,4 +1,4 @@
-import { object, z } from "zod";
+import { z } from "zod";
 
 const nonEmptyString = z.string().trim().min(1);
 
@@ -18,10 +18,8 @@ export const courseSchema = z.object(
             "Beginner",
             "Intermediate",
             "Advanced"
-        ]),
-        tags: z.array(nonEmptyString).min(3).max(5),
+        ]),        
         prerequisites: z.array(nonEmptyString).max(5),
-        learningOutcomes: z.array(nonEmptyString).min(3).max(6),
         modules: z.array(moduleSchema).min(3).max(6)
 
     }
