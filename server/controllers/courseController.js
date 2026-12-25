@@ -2,6 +2,8 @@ import { generateCourse } from "../services/ai.js";
 import { ApiError } from "@google/genai";
 import Course from "../models/Course.js";
 
+const PAGE_SIZE = 4;
+
 export async function createCourse(req, res)
 {
     try
@@ -79,5 +81,70 @@ export async function createCourse(req, res)
                 error: "Something went wrong while generating your course."
             }
         );
+    }
+}
+
+export async function getCourses(req, res)
+{
+    try
+    {
+        const { cursor } = req.query;
+
+        const filter = {
+            createdBy: req.auth.payload.sub
+        };
+
+        if (cursor !== undefined)
+        {
+            if (typeof cursor !== "string" ||
+                !/^\d{13}_[a-f0-9]{24}$/.test(cursor))
+            {
+                return res.status(400).json({
+                    error: "Invalid cursor"
+                });
+            }
+
+            const [timestamp, id] = cursor.split("_");
+
+            const createdAt = new Date(Number(timestamp));
+
+            filter.$or = [
+                { createdAt: { $lt: createdAt } },
+                { createdAt, _id: { $lt: id } }
+            ];
+        }
+
+        const courses = await Course.find(filter)
+            .select("title description level createdAt")
+            .sort({ createdAt: -1, _id: -1 })
+            .limit(PAGE_SIZE + 1)
+            .lean();
+
+        const hasMore = courses.length > PAGE_SIZE;
+
+        if (hasMore)
+        {
+            courses.pop();
+        }
+
+        const last = courses.at(-1);
+
+        const nextCursor = hasMore
+            ? `${last.createdAt.getTime()}_${last._id}`
+            : null;
+
+        return res.status(200).json({
+            courses,
+            hasMore,
+            nextCursor
+        });
+    }
+    catch (error)
+    {
+        console.error(error.name, error.message);
+
+        return res.status(500).json({
+            error: "Unable to fetch courses."
+        });
     }
 }

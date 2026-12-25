@@ -23,10 +23,7 @@ const moduleSchema = new Schema(
 );
 
 const courseSchema = new Schema({
-    createdBy: {
-        ...text,
-        index: true
-    },
+    createdBy: text,
 
     originalPrompt: text,
 
@@ -51,5 +48,5 @@ const courseSchema = new Schema({
 }, {
     timestamps: true
 });
-
+courseSchema.index({ createdBy: 1, createdAt: -1, _id: -1 });
 export default mongoose.model("Course", courseSchema);
