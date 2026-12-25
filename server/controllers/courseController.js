@@ -1,19 +1,40 @@
 import { generateCourse } from "../services/ai.js";
 import { ApiError } from "@google/genai";
+import Course from "../models/Course.js";
 
-
-export async function createCourse(req,res)
+export async function createCourse(req, res)
 {
     try
     {
         const userInput = req.body.prompt;
         const data = await generateCourse(userInput);
 
-        return res.status(200).json(data);
+        if (!data.valid)
+        {
+            return res.status(200).json(data);
+        }
+
+        const modules = data.course.modules.map(module => ({
+            ...module,
+            lessons: module.lessons.map(title => ({ title }))
+        }));
+
+        const course = await Course.create({
+            ...data.course,
+            modules,
+            createdBy: req.auth.payload.sub,
+            originalPrompt: userInput
+        });
+
+        return res.status(201).json({
+            valid: true,
+            course
+        });
     }
     catch (error)
     {
-        if(error.code === "CONTENT_BLOCKED")
+        console.error(error.name, error.message);
+        if (error.code === "CONTENT_BLOCKED")
         {
             return res.status(422).json(
                 {
@@ -22,7 +43,7 @@ export async function createCourse(req,res)
             );
         }
 
-        if(error.code === "GENERATION_FAILED")
+        if (error.code === "GENERATION_FAILED")
         {
             return res.status(502).json(
                 {
@@ -31,7 +52,7 @@ export async function createCourse(req,res)
             );
         }
 
-        if(error.name === "TimeoutError" || error.status === 504 || error.status === 408)
+        if (error.name === "TimeoutError" || error.status === 504 || error.status === 408)
         {
             return res.status(504).json(
                 {
@@ -40,13 +61,13 @@ export async function createCourse(req,res)
             );
         }
 
-        if(error instanceof ApiError)
+        if (error instanceof ApiError)
         {
-            if(error.status === 429 || error.status >=500)
+            if (error.status === 429 || error.status >= 500)
             {
                 return res.status(503).json(
                     {
-                        error:"Course generation is temporarily unavailable. Please try again later."
+                        error: "Course generation is temporarily unavailable. Please try again later."
 
                     }
                 );
