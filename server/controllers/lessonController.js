@@ -154,3 +154,66 @@ export async function getLesson(req, res)
         });
     }
 }
+
+export async function updateLessonCompletion(req, res)
+{
+    try
+    {
+        const { courseId, lessonId } = req.params;
+
+        const completed = req.body?.completed;
+
+        if (!mongoose.isObjectIdOrHexString(courseId) ||
+            !mongoose.isObjectIdOrHexString(lessonId))
+        {
+            return res.status(400).json({
+                error: "Invalid course or lesson ID"
+            });
+        }
+
+        if (typeof completed !== "boolean")
+        {
+            return res.status(400).json({
+                error: "completed must be a boolean"
+            });
+        }
+
+        const result = await Course.updateOne(
+            {
+                _id: courseId,
+                createdBy: req.auth.payload.sub,
+                "modules.lessons._id": lessonId
+            },
+            {
+                $set: {
+                    "modules.$[].lessons.$[lesson].completed": completed
+                }
+            },
+            {
+                arrayFilters: [
+                    { "lesson._id": lessonId }
+                ]
+            }
+        );
+
+        if (result.matchedCount === 0)
+        {
+            return res.status(404).json({
+                error: "Course or lesson not found"
+            });
+        }
+
+        return res.status(200).json({
+            lessonId,
+            completed
+        });
+    }
+    catch (error)
+    {
+        console.error(error.name, error.message);
+
+        return res.status(500).json({
+            error: "Unable to update lesson completion."
+        });
+    }
+}
