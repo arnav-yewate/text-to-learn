@@ -52,6 +52,13 @@ const lessonSchema = new Schema({
 
     content: text,
 
+    summary: text,
+
+    hinglish: {
+        type: String,
+        trim: true
+    },
+
     video: {
         query: text,
         videoId: String

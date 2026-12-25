@@ -9,7 +9,11 @@ const text = {
 
 //_id created by mongoose bydefault
 const lessonOutlineSchema = new Schema({
-    title: text
+    title: text,
+    completed: {
+        type: Boolean,
+        default: false
+    }
 });
 
 
