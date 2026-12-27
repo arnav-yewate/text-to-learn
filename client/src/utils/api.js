@@ -63,3 +63,18 @@ export async function getCourses(token, cursor = null, signal)
 
     return res.json();
 }
+
+export async function deleteCourse(token, courseId)
+{
+    const res = await fetch(`${API_BASE_URL}/api/courses/${courseId}`, {
+        method: "DELETE",
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+
+    if (!res.ok)
+    {
+        throw new Error(`Failed to delete course: ${res.status}`);
+    }
+}

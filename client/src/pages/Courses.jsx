@@ -4,7 +4,7 @@ import { Navigate, Link } from 'react-router-dom';
 import Loader from '../components/Loader';
 import Navbar from '../components/Navbar';
 import CourseCard from '../components/CourseCard';
-import { getCourses } from '../utils/api';
+import { getCourses, deleteCourse } from '../utils/api';
 import background from '../assets/bb.png';
 
 function Courses()
@@ -21,6 +21,7 @@ function Courses()
     const [loading, setLoading] = useState(true);
     const [fetchError, setFetchError] = useState("");
     const [retry, setRetry] = useState(0);
+    const [deletingId, setDeletingId] = useState(null);
 
     useEffect(() =>
     {
@@ -94,6 +95,38 @@ function Courses()
         finally
         {
             setLoading(false);
+        }
+    }
+    async function handleDelete(course)
+    {
+        if (loading || deletingId) return;
+
+        setDeletingId(course._id);
+        setFetchError("");
+
+        try
+        {
+            const token = await getAccessTokenSilently();
+
+            await deleteCourse(token, course._id);
+
+            setCourses(prev =>
+                prev.filter(c => c._id !== course._id)
+            );
+
+            if (courses.length === 1 && nextCursor)
+            {
+                setLoading(true);
+                setRetry(prev => prev + 1);
+            }
+        }
+        catch
+        {
+            setFetchError("Unable to delete course. Please try again.");
+        }
+        finally
+        {
+            setDeletingId(null);
         }
     }
 
@@ -193,6 +226,9 @@ function Courses()
                                 <CourseCard
                                     key={course._id}
                                     course={course}
+                                    onDelete={handleDelete}
+                                    busy={loading || !!deletingId}
+                                    deleting={deletingId === course._id}
                                 />
                             ))}
 
@@ -203,7 +239,7 @@ function Courses()
 
                                 <button
                                     onClick={loadMore}
-                                    disabled={loading}
+                                    disabled={loading || !!deletingId}
                                     className="bg-[#170F2B]/80 backdrop-blur-md
                                                border border-white/20
                                                px-7 py-3 rounded-xl
