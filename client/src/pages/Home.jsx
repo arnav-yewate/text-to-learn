@@ -1,7 +1,7 @@
 import { useAuth0 } from '@auth0/auth0-react';
 import { generate } from '../utils/api';
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import background from '../assets/bb.png';
 import Loader from '../components/Loader';
@@ -12,7 +12,7 @@ function Home()
     const [userInput, setUserInput] = useState("");
     const [isGenerating, setIsGenerating] = useState(false);
     const [submitError, setSubmitError] = useState("");
-    const navigate = useNavigate();
+    const [createdId, setCreatedId] = useState(null);
     const handleKeyDown = (e) =>
     {
         if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing)
@@ -45,7 +45,7 @@ function Home()
                 return;
             }
 
-            navigate(`/courses/${data.course._id}`);
+            setCreatedId(data.course._id);
         }
         catch
         {
@@ -73,6 +73,9 @@ function Home()
 
     if (!isAuthenticated)
         return <Navigate to="/login" replace />;
+
+    if (createdId)
+        return <Navigate to={`/courses/${createdId}`} />;
 
     return (
         <div
@@ -146,7 +149,7 @@ function Home()
                             </p>
                         </div>
                     )}
-                    
+
 
                 </div>
 

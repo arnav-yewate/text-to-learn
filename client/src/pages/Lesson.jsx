@@ -392,30 +392,44 @@ function Reader({ courseId, lessonId })
 
             {/* Lesson navigation */}
 
-            <nav
-                className="flex border-t border-white/15
-                           pt-5 text-pink-200"
-            >
+            {saving ? (
 
-                {previous && (
+                <p
+                    role="status"
+                    className="border-t border-white/15 pt-5
+                   text-center text-pink-200 animate-pulse"
+                >
+                    Saving progress...
+                </p>
 
-                    <Link to={`${path}/${previous._id}`}>
-                        ← Previous
+            ) : (
+
+                <nav
+                    className="flex border-t border-white/15
+                   pt-5 text-pink-200"
+                >
+
+                    {previous && (
+
+                        <Link to={`${path}/${previous._id}`}>
+                            ← Previous
+                        </Link>
+
+                    )}
+
+                    <Link
+                        className="ml-auto"
+                        to={next
+                            ? `${path}/${next._id}`
+                            : `/courses/${courseId}`
+                        }
+                    >
+                        {next ? "Next →" : "Course overview"}
                     </Link>
 
-                )}
+                </nav>
 
-                <Link
-                    className="ml-auto"
-                    to={next
-                        ? `${path}/${next._id}`
-                        : `/courses/${courseId}`
-                    }
-                >
-                    {next ? "Next →" : "Course overview"}
-                </Link>
-
-            </nav>
+            )}
 
         </article>
     );
