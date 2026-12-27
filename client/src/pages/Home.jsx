@@ -1,7 +1,7 @@
 import { useAuth0 } from '@auth0/auth0-react';
-import { Navigate } from 'react-router-dom';
 import { generate } from '../utils/api';
 import { useState } from 'react';
+import { Navigate, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import background from '../assets/bb.png';
 import Loader from '../components/Loader';
@@ -12,7 +12,7 @@ function Home()
     const [userInput, setUserInput] = useState("");
     const [isGenerating, setIsGenerating] = useState(false);
     const [submitError, setSubmitError] = useState("");
-    const [courseData, setCourseData] = useState(null);
+    const navigate = useNavigate();
     const handleKeyDown = (e) =>
     {
         if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing)
@@ -24,9 +24,10 @@ function Home()
 
     const handleSubmit = async (e) =>
     {
-
         e.preventDefault();
+
         const trimmed = userInput.trim();
+
         if (!trimmed || isGenerating) return;
 
         setSubmitError("");
@@ -35,14 +36,20 @@ function Home()
         try
         {
             const token = await getAccessTokenSilently();
-            const data = await generate(trimmed, token);
-            setCourseData(data);
-            setUserInput("");
-        }
-        catch 
-        {
-            setSubmitError("Something went wrong. Please try again later.");
 
+            const data = await generate(trimmed, token);
+
+            if (!data.valid)
+            {
+                setSubmitError("Please describe a topic you want to learn.");
+                return;
+            }
+
+            navigate(`/courses/${data.course._id}`);
+        }
+        catch
+        {
+            setSubmitError("Unable to generate your course. Please try again.");
         }
         finally
         {
@@ -51,15 +58,15 @@ function Home()
     };
 
     if (isLoading)
-    return (
-        <div
-            className="min-h-dvh bg-cover bg-center flex
+        return (
+            <div
+                className="min-h-dvh bg-cover bg-center flex
                        items-center justify-center"
-            style={{ backgroundImage: `url(${background})` }}
-        >
-            <Loader message="Entering Soul Society..." />
-        </div>
-    );
+                style={{ backgroundImage: `url(${background})` }}
+            >
+                <Loader message="Entering Soul Society..." />
+            </div>
+        );
 
     if (error)
         return <div>{error.message}</div>;
@@ -139,25 +146,7 @@ function Home()
                             </p>
                         </div>
                     )}
-                    {courseData?.valid === false && (
-                        <div className="flex justify-center mt-3">
-                            <p
-                                role="alert"
-                                className="bg-[#170F2B]/90 text-[#FFB4BD]
-                       backdrop-blur-md rounded-xl
-                       border border-rose-300/30
-                       px-4 py-2 text-sm font-medium"
-                            >
-                                Remember you are buring your tokens!!
-                            </p>
-                        </div>
-                    )}
-
-                    {courseData?.course && (
-                        <p className="mt-3 text-center text-green-300">
-                            Created {courseData.course.title}
-                        </p>
-                    )}
+                    
 
                 </div>
 

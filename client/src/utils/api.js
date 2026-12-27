@@ -78,3 +78,29 @@ export async function deleteCourse(token, courseId)
         throw new Error(`Failed to delete course: ${res.status}`);
     }
 }
+export async function getCourseById(token, courseId, signal)
+{
+    const res = await fetch(
+        `${API_BASE_URL}/api/courses/${encodeURIComponent(courseId)}`,
+        {
+            headers: {
+                Authorization: `Bearer ${token}`
+            },
+            signal
+        }
+    );
+
+    if (res.status === 400 || res.status === 404)
+    {
+        return null;
+    }
+
+    if (!res.ok)
+    {
+        throw new Error(`Failed to fetch course: ${res.status}`);
+    }
+
+    const { course } = await res.json();
+
+    return course;
+}

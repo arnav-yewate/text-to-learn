@@ -1,14 +1,14 @@
 import { useRef } from 'react';
-
+import { Link } from 'react-router-dom';
 function CourseCard({ course, onDelete, busy, deleting })
 {
     const dialogRef = useRef(null);
     return (
         <article
-            className="flex flex-col min-h-64 p-7
-                       bg-[#170F2B]/70 backdrop-blur-md
-                       border border-white/20 rounded-3xl
-                       shadow-xl text-white"
+            className="relative isolate flex flex-col min-h-64 p-7
+               bg-[#170F2B]/70 backdrop-blur-md
+               border border-white/20 rounded-3xl
+               shadow-xl text-white"
         >
 
             <div className="flex items-center justify-between">
@@ -21,7 +21,7 @@ function CourseCard({ course, onDelete, busy, deleting })
                     {course.level}
                 </span>
 
-                <details className="relative" name="course-actions">
+                <details className="relative z-10" name="course-actions">
 
                     <summary
                         aria-label={`Actions for ${course.title}`}
@@ -59,7 +59,15 @@ function CourseCard({ course, onDelete, busy, deleting })
             </div>
 
             <h2 className="mt-5 text-2xl font-serif font-semibold">
-                {course.title}
+
+                <Link
+                    to={`/courses/${course._id}`}
+                    className="after:absolute after:inset-0 after:rounded-3xl
+                   hover:text-pink-200 focus-visible:underline"
+                >
+                    {course.title}
+                </Link>
+
             </h2>
 
             <p className="mt-3 text-gray-200 leading-relaxed line-clamp-3">
