@@ -1,1 +1,158 @@
 @import "tailwindcss";
+
+.lesson-markdown {
+    color: #e5e7eb;
+    font-size: 1.0625rem;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+/* Headings */
+
+.lesson-markdown h1,
+.lesson-markdown h2,
+.lesson-markdown h3,
+.lesson-markdown h4 {
+    color: #fff5e9;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+}
+
+.lesson-markdown h1 {
+    font-size: 2rem;
+}
+
+.lesson-markdown h2 {
+    font-size: 1.65rem;
+}
+
+.lesson-markdown h3 {
+    font-size: 1.35rem;
+}
+
+.lesson-markdown h4 {
+    font-size: 1.15rem;
+}
+
+/* Paragraphs */
+
+.lesson-markdown p {
+    margin-bottom: 1rem;
+}
+
+.lesson-markdown strong {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+/* Lists */
+
+.lesson-markdown ul,
+.lesson-markdown ol {
+    padding-left: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.lesson-markdown ul {
+    list-style-type: disc;
+}
+
+.lesson-markdown ol {
+    list-style-type: decimal;
+}
+
+.lesson-markdown li {
+    margin-bottom: 0.4rem;
+}
+
+.lesson-markdown li::marker {
+    color: #f9a8d4;
+}
+
+/* Inline code */
+
+.lesson-markdown :not(pre) > code {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #f9a8d4;
+    padding: 0.15rem 0.4rem;
+    border-radius: 6px;
+    font-size: 0.9em;
+}
+
+/* Code blocks */
+
+.lesson-markdown pre {
+    background-color: #0d1117;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 1.25rem;
+    margin: 1.5rem 0;
+    overflow-x: auto;
+    line-height: 1.65;
+}
+
+.lesson-markdown pre code {
+    font-size: 0.95rem;
+    background: transparent;
+    white-space: pre;
+}
+
+.lesson-markdown pre code.hljs {
+    padding: 0;
+    overflow: visible;
+}
+
+/* Blockquotes */
+
+.lesson-markdown blockquote {
+    border-left: 3px solid #e89cb7;
+    background-color: rgba(232, 156, 183, 0.08);
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+    border-radius: 0 10px 10px 0;
+}
+
+.lesson-markdown blockquote p {
+    margin-bottom: 0;
+}
+
+/* Tables */
+
+.lesson-markdown th,
+.lesson-markdown td {
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 0.75rem 1rem;
+    text-align: left;
+}
+
+.lesson-markdown th {
+    background-color: rgba(232, 156, 183, 0.15);
+    color: #f9a8d4;
+}
+
+/* Mathematics */
+
+.lesson-markdown .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.75rem 0;
+}
+
+/* Horizontal dividers */
+
+.lesson-markdown hr {
+    border-color: rgba(255, 255, 255, 0.15);
+    margin: 2rem 0;
+}
+
+/* Remove unnecessary outer spacing */
+
+.lesson-markdown > :first-child {
+    margin-top: 0;
+}
+
+.lesson-markdown > :last-child {
+    margin-bottom: 0;
+}
