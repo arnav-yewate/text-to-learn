@@ -2,11 +2,13 @@ import { useAuth0 } from '@auth0/auth0-react';
 import { Navigate } from 'react-router-dom';
 import { generate } from '../utils/api';
 import { useState } from 'react';
-
+import Navbar from '../components/Navbar';
+import background from '../assets/bb.png';
+import Loader from '../components/Loader';
 
 function Home()
 {
-    const { user, logout, isAuthenticated, isLoading, error, getAccessTokenSilently } = useAuth0();
+    const { isAuthenticated, isLoading, error, getAccessTokenSilently } = useAuth0();
     const [userInput, setUserInput] = useState("");
     const [isGenerating, setIsGenerating] = useState(false);
     const [submitError, setSubmitError] = useState("");
@@ -37,7 +39,7 @@ function Home()
             setCourseData(data);
             setUserInput("");
         }
-        catch (err)
+        catch 
         {
             setSubmitError("Something went wrong. Please try again later.");
 
@@ -49,7 +51,15 @@ function Home()
     };
 
     if (isLoading)
-        return <div>Loading...</div>;
+    return (
+        <div
+            className="min-h-dvh bg-cover bg-center flex
+                       items-center justify-center"
+            style={{ backgroundImage: `url(${background})` }}
+        >
+            <Loader message="Entering Soul Society..." />
+        </div>
+    );
 
     if (error)
         return <div>{error.message}</div>;
@@ -58,45 +68,101 @@ function Home()
         return <Navigate to="/login" replace />;
 
     return (
-        <main>
-            <h1>Welcome, {user?.name || user?.email}</h1>
-            <hr></hr>
+        <div
+            className="min-h-dvh bg-cover bg-center bg-no-repeat"
+            style={{ backgroundImage: `url(${background})` }}
+        >
+            <Navbar />
 
-            <div className="fixed bottom-4 left-1/2 -translate-x-1/2 w-full max-w-3xl px-4">
-                <h2 className="mb-2">What do u want to learn?</h2>
+            <main className="flex justify-center px-4 pt-[67vh] pb-10">
 
-                {submitError && (
-                    <p className="mb-2 text-sm text-red-600">{submitError}</p>
-                )}
+                <div className="w-full max-w-2xl">
 
-                <form onSubmit={handleSubmit} className="relative">
-                    <textarea
-                        value={userInput}
-                        onChange={(e) => setUserInput(e.target.value)}
-                        onKeyDown={handleKeyDown}
-                        disabled={isGenerating}
-                        placeholder="I want to learn dynamic programming, I have solved some problems on CSES and AtCoder"
-                        rows={6}
-                        className="w-full p-4 pb-14 bg-white border border-gray-300 rounded-2xl resize-none focus:outline-none focus:ring-2 focus:ring-purple-500 disabled:opacity-60"
-
-                    />
-                    <button
-                        type="submit"
-                        disabled={!userInput.trim() || isGenerating}
-                        className="absolute bottom-4 right-4 px-4 py-2 bg-purple-600 text-white rounded-xl hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    <h1 className={`text-center text-[#FFF5E9] text-3xl
+                font-serif font-semibold mb-5
+                text-shadow-[0_2px_6px_#170F2B,0_0_12px_#170F2B]
+                transition-all duration-300
+                ${userInput.trim()
+                            ? "opacity-0 -translate-y-3"
+                            : "opacity-100 translate-y-0"}`}
                     >
-                        {isGenerating ? "Generating..." : "Send"}
-                    </button>
-                </form>
-            </div>
+                        What does your soul seek?
+                    </h1>
 
-            <hr></hr>
-            <button onClick={() => logout({
-                logoutParams: { returnTo: window.location.origin }
-            })}>
-                Log Out
-            </button>
-        </main>
+                    <form
+                        onSubmit={handleSubmit}
+                        className="flex items-end gap-3 bg-[#170F2B]/70
+                       backdrop-blur-md rounded-3xl
+                       border border-white/20 px-5 py-3"
+                    >
+
+                        <textarea
+                            value={userInput}
+                            onChange={(e) => setUserInput(e.target.value)}
+                            onKeyDown={handleKeyDown}
+                            disabled={isGenerating}
+                            placeholder="I want to learn dp, i am comfortable with C++ & graphs"
+                            rows={1}
+                            maxLength={1000}
+                            className="flex-1 min-w-0 resize-none bg-transparent
+                           text-white placeholder:text-gray-300
+                           outline-none py-2 max-h-48 overflow-y-auto
+                           [field-sizing:content]"
+                        />
+
+                        <button
+                            type="submit"
+                            disabled={!userInput.trim() || isGenerating}
+                            aria-label="Generate course"
+                            className="size-10 shrink-0 rounded-full
+                           bg-[#E89CB7] text-[#170F2B]
+                           text-2xl font-semibold
+                           hover:bg-pink-200 cursor-pointer
+                           disabled:opacity-50
+                           disabled:cursor-not-allowed"
+                        >
+                            {isGenerating ? "…" : "↑"}
+                        </button>
+
+                    </form>
+
+                    {submitError && (
+                        <div className="flex justify-center mt-3">
+                            <p
+                                role="alert"
+                                className="bg-[#170F2B]/90 text-[#FFB4BD]
+                       backdrop-blur-md rounded-xl
+                       border border-rose-300/30
+                       px-4 py-2 text-sm font-medium"
+                            >
+                                {submitError}
+                            </p>
+                        </div>
+                    )}
+                    {courseData?.valid === false && (
+                        <div className="flex justify-center mt-3">
+                            <p
+                                role="alert"
+                                className="bg-[#170F2B]/90 text-[#FFB4BD]
+                       backdrop-blur-md rounded-xl
+                       border border-rose-300/30
+                       px-4 py-2 text-sm font-medium"
+                            >
+                                Remember you are buring your tokens!!
+                            </p>
+                        </div>
+                    )}
+
+                    {courseData?.course && (
+                        <p className="mt-3 text-center text-green-300">
+                            Created {courseData.course.title}
+                        </p>
+                    )}
+
+                </div>
+
+            </main>
+        </div>
     );
 }
 

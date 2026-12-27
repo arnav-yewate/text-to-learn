@@ -40,3 +40,26 @@ export async function generate(userInput,token) {
   
   return res.json();
 }
+export async function getCourses(token, cursor = null, signal)
+{
+    const url = new URL(`${API_BASE_URL}/api/courses`);
+
+    if (cursor)
+    {
+        url.searchParams.set("cursor", cursor);
+    }
+
+    const res = await fetch(url, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        },
+        signal
+    });
+
+    if (!res.ok)
+    {
+        throw new Error(`Failed to fetch courses: ${res.status}`);
+    }
+
+    return res.json();
+}
