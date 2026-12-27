@@ -104,3 +104,56 @@ export async function getCourseById(token, courseId, signal)
 
     return course;
 }
+
+function lessonUrl(courseId, lessonId)
+{
+    return `${API_BASE_URL}/api/courses/${encodeURIComponent(courseId)}/lessons/${encodeURIComponent(lessonId)}`;
+}
+
+
+export async function getLesson(token, courseId, lessonId, signal)
+{
+    const res = await fetch(lessonUrl(courseId, lessonId), {
+        headers: {
+            Authorization: `Bearer ${token}`
+        },
+        signal
+    });
+
+    if (!res.ok)
+    {
+        throw new Error("Unable to load lesson.");
+    }
+
+    const { lesson } = await res.json();
+
+    return lesson;
+}
+
+
+export async function updateLessonCompletion(
+    token,
+    courseId,
+    lessonId,
+    completed
+)
+{
+    const res = await fetch(
+        `${lessonUrl(courseId, lessonId)}/completion`,
+        {
+            method: "PATCH",
+            headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ completed })
+        }
+    );
+
+    if (!res.ok)
+    {
+        throw new Error("Unable to save progress.");
+    }
+
+    return res.json();
+}
