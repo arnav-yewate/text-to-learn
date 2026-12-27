@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useAuth0 } from '@auth0/auth0-react';
 import { Link, Navigate, useParams } from 'react-router-dom';
+import MarkdownRenderer from '../components/MarkdownRenderer';
+import MCQ from '../components/MCQ';
 
-import {
+import
+{
     getCourseById,
     getLesson,
     updateLessonCompletion
@@ -273,20 +276,93 @@ function Reader({ courseId, lessonId })
 
             {/* Lesson content */}
 
-            <div className="whitespace-pre-wrap wrap-anywhere leading-8">
-                {lesson.content}
-            </div>
-
+            <MarkdownRenderer content={lesson.content} />
 
             {/* Simplified summary */}
 
-            <h2 className="text-xl font-semibold">
-                Summary
-            </h2>
+            <section
+                className="bg-pink-300/10 border border-pink-300/20
+               rounded-2xl p-6"
+            >
 
-            <p className="leading-7">
-                {lesson.summary}
-            </p>
+                <h2 className="text-2xl font-serif font-semibold
+                   text-pink-200 mb-4">
+                    Simplified Summary
+                </h2>
+
+                <MarkdownRenderer content={lesson.summary} />
+
+            </section>
+
+            {/* Practice questions */}
+
+            <section className="space-y-6">
+
+                <h2 className="text-2xl font-serif font-semibold">
+                    Check Your Understanding
+                </h2>
+
+                {lesson.mcqs.map((mcq, index) => (
+
+                    <MCQ
+                        key={index}
+                        mcq={mcq}
+                        number={index + 1}
+                    />
+
+                ))}
+
+            </section>
+
+            {/* Suggested readings */}
+
+            <section className="space-y-4">
+
+                <h2 className="text-2xl font-serif font-semibold">
+                    Suggested Readings
+                </h2>
+
+                <ul className="space-y-3">
+
+                    {lesson.readings.map((reading, index) => (
+
+                        <li
+                            key={index}
+                            className="rounded-xl border border-white/10
+                           bg-white/5 px-5 py-4"
+                        >
+
+                            {reading.url ? (
+
+                                <a
+                                    href={reading.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex items-center justify-between
+                                   gap-4 text-pink-200 hover:text-pink-100"
+                                >
+
+                                    <span>{reading.title}</span>
+
+                                    <span>↗</span>
+
+                                </a>
+
+                            ) : (
+
+                                <span className="text-gray-200">
+                                    {reading.title}
+                                </span>
+
+                            )}
+
+                        </li>
+
+                    ))}
+
+                </ul>
+
+            </section>
 
 
             {/* Completion tracking */}
